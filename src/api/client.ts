@@ -307,6 +307,7 @@ export const api = {
   misReembolsos: () => get<SolicitudReembolso[]>('/api/v1/me/reembolsos'),
   seguimientoPedido: (id: number) => get<EnvioEvento[]>(`/api/v1/me/pedidos/${id}/seguimiento`),
 
+  boletaPdf: (ventaId: number) => peticionPdf(`/api/v1/me/pedidos/${ventaId}/boleta-pdf`),
   // Pago
   direccionesDisponible: () => get<{ disponible: boolean }>('/api/v1/pedidos/direcciones/disponible'),
   direccionInversa: (latitud: number, longitud: number) =>

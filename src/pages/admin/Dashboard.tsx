@@ -3,7 +3,7 @@ import {
   BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, Tooltip,
 } from 'chart.js'
 import { Bar } from 'react-chartjs-2'
-import { api } from '../../api/client'
+import { api, mensajeError } from '../../api/client'
 import type { AgrupacionTendencia, ConcentracionIngresos, IngresoDiario, IngresoPromedio, ProductosVendidos, PuntoTendencia, Usuario, Venta } from '../../api/types'
 import { formatoSoles } from '../../utils/format'
 
@@ -41,6 +41,7 @@ export default function AdminDashboard() {
   const [vendidos, setVendidos] = useState<ProductosVendidos | null>(null)
   const [promedio, setPromedio] = useState<IngresoPromedio | null>(null)
   const [concentracion, setConcentracion] = useState<ConcentracionIngresos | null>(null)
+  const [generandoPdf, setGenerandoPdf] = useState(false)
 
   useEffect(() => { document.title = 'MASTER TECH | Dashboard' }, [])
   useEffect(() => {
@@ -131,6 +132,35 @@ export default function AdminDashboard() {
     }
   }, [ventas, usuarios, dias])
 
+  async function verReportePdf() {
+    if (generandoPdf) return
+    // La pestaña se abre dentro del clic para que el navegador no la bloquee como ventana emergente
+    const ventana = window.open('', '_blank')
+    if (!ventana) {
+      setError('El navegador bloqueó la ventana emergente. Permítela para ver el reporte.')
+      return
+    }
+    ventana.document.title = 'Reporte de indicadores | MASTER TECH'
+    ventana.document.body.style.cssText = 'font-family:sans-serif;padding:24px;color:#212529'
+    ventana.document.body.textContent = 'Generando reporte…'
+
+    setGenerandoPdf(true)
+    setError(null)
+    try {
+      const hoy = new Date(); hoy.setHours(0, 0, 0, 0)
+      const desde = new Date(hoy); desde.setDate(hoy.getDate() - (dias - 1))
+      const pdf = await api.reporteDashboardPdf(agrupar, metrica, clave(desde), clave(hoy))
+      const url = URL.createObjectURL(pdf)
+      ventana.location.replace(url)
+      setTimeout(() => URL.revokeObjectURL(url), 10 * 60_000)
+    } catch (e) {
+      ventana.close()
+      setError(mensajeError(e, 'No se pudo generar el reporte PDF.'))
+    } finally {
+      setGenerandoPdf(false)
+    }
+  }
+
   const opcionesBarrasClientes = {
     responsive: true,
     maintainAspectRatio: false,
@@ -170,11 +200,18 @@ export default function AdminDashboard() {
             <p className="admin-subtitulo">Resumen de ventas y usuarios de Master Tech, calculado con los datos reales de la tienda.</p>
           </div>
           <div>
-            <div className="btn-group" role="group" id="filtroDias" aria-label="Filtro de tiempo">
-              {DIAS.map(d => (
-                  <button key={d} type="button" className={`btn btn-outline-dark ${dias === d ? 'active' : ''}`} aria-pressed={dias === d}
-                          onClick={() => setDias(d)}>{d} días</button>
-              ))}
+            <div className="d-flex flex-wrap gap-2 justify-content-end">
+              <button type="button" className="btn btn-outline-danger" id="btnReportePdf"
+                      onClick={verReportePdf} disabled={generandoPdf}>
+                <i className="bi bi-file-earmark-pdf me-1" aria-hidden="true" />
+                {generandoPdf ? 'Generando…' : 'Ver reporte PDF'}
+              </button>
+              <div className="btn-group" role="group" id="filtroDias" aria-label="Filtro de tiempo">
+                {DIAS.map(d => (
+                    <button key={d} type="button" className={`btn btn-outline-dark ${dias === d ? 'active' : ''}`} aria-pressed={dias === d}
+                            onClick={() => setDias(d)}>{d} días</button>
+                ))}
+              </div>
             </div>
             <div className="texto-tenue small mt-1 text-end">Del {datos.desde} al {datos.hasta}</div>
           </div>

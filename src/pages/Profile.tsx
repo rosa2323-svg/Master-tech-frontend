@@ -7,6 +7,7 @@ import PasswordInput from '../components/PasswordInput'
 import { useAlert } from '../context/AlertContext'
 import { claseEstado } from '../utils/estados'
 import { formatoDiaLargo, formatoFecha, formatoSoles } from '../utils/format'
+import { abrirPdfEnPestana } from '../utils/pdf'
 
 const CLAVE_ICONO = 'mastertech_icono_perfil'
 const ICONO_DEFECTO = 'bi-person-circle'
@@ -35,6 +36,7 @@ export default function Profile() {
   const [motivo, setMotivo] = useState('')
   const [enviandoReembolso, setEnviandoReembolso] = useState(false)
   const [errorReembolso, setErrorReembolso] = useState<string | null>(null)
+  const [comprobanteEn, setComprobanteEn] = useState<number | null>(null)
   const [pedidoAbierto, setPedidoAbierto] = useState<string | null>(null)
   const [icono, setIcono] = useState(iconoGuardado)
   const [modalIconos, setModalIconos] = useState(false)
@@ -95,6 +97,14 @@ export default function Profile() {
     } catch (err) {
       setPwMsg({ ok: false, texto: err instanceof Error ? err.message : 'No se pudo cambiar la contraseña.' })
     }
+  }
+
+  async function verComprobante(v: Venta) {
+    if (comprobanteEn !== null) return
+    setComprobanteEn(v.id)
+    const fallo = await abrirPdfEnPestana(`Boleta ${v.numeroOrden} | MASTER TECH`, () => api.boletaPdf(v.id))
+    if (fallo) mostrarAlerta(fallo)
+    setComprobanteEn(null)
   }
 
   // La solicitud más reciente de cada pedido (la lista llega con las más nuevas primero).
@@ -270,11 +280,20 @@ export default function Profile() {
                               <i className="bi bi-x-circle me-1" />Tu solicitud de reembolso fue rechazada{r.notaAdmin ? `: ${r.notaAdmin}` : '.'}
                             </div>
                           )}
-                          {puedeSolicitar(v) && (
-                            <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => abrirReembolso(v)}>
-                              <i className="bi bi-arrow-counterclockwise me-1" />Solicitar reembolso
-                            </button>
-                          )}
+                          <div className="d-flex flex-wrap align-items-center gap-2">
+                            {puedeSolicitar(v) && (
+                                <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => abrirReembolso(v)}>
+                                  <i className="bi bi-arrow-counterclockwise me-1" />Solicitar reembolso
+                                </button>
+                            )}
+                            {v.estado !== 'ANULADA' && (
+                                <button type="button" className="btn btn-sm btn-outline-dark ms-auto"
+                                        onClick={() => verComprobante(v)} disabled={comprobanteEn !== null}>
+                                  <i className="bi bi-file-earmark-pdf me-1" aria-hidden="true" />
+                                  {comprobanteEn === v.id ? 'Generando…' : 'Ver comprobante'}
+                                </button>
+                            )}
+                          </div>
                         </div>
                       )
                     })()}

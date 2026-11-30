@@ -159,6 +159,32 @@ async function peticion<T>(ruta: string, { method = 'GET', body, form }: Opcione
   return datos as T
 }
 
+async function peticionPdf(ruta: string): Promise<Blob> {
+  const headers: Record<string, string> = {}
+  const token = tokenStore.get()
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  let resp: Response
+  try {
+    resp = await fetchApi(ruta, { method: 'GET', headers })
+  } catch {
+    throw new ApiError(0, mensajeSinConexion())
+  }
+
+  if (!resp.ok) {
+    let d: { message?: string; error?: string; referencia?: string } = {}
+    try { d = JSON.parse(await resp.text()) } catch { /* el error no vino como JSON */ }
+    let mensaje = d.message || d.error || mensajePorEstado(resp.status)
+    if (resp.status === 401 && token) onNoAutorizado?.()
+    if (d.referencia) mensaje += ` (Ref: ${d.referencia})`
+    throw new ApiError(resp.status, mensaje, { referencia: d.referencia })
+  }
+  if (!(resp.headers.get('Content-Type') ?? '').includes('application/pdf')) {
+    throw new ApiError(resp.status, 'El servidor devolvió una respuesta inesperada. Inténtalo de nuevo.')
+  }
+  return resp.blob()
+}
+
 const get = <T,>(r: string) => peticion<T>(r)
 const send = <T,>(method: string, r: string, body?: unknown) => peticion<T>(r, { method, body })
 
@@ -235,6 +261,13 @@ export const api = {
       send<Venta>('PATCH', `/api/v1/despacho/pedidos/${id}/estado`, { estado, nota: nota?.trim() || undefined }),
   eventosPedido: (id: number) => get<EnvioEvento[]>(`/api/v1/despacho/pedidos/${id}/eventos`),
 
+  reporteDashboardPdf: (agrupar: AgrupacionTendencia, metrica: string, desde?: string, hasta?: string) => {
+    const q = new URLSearchParams({ agrupar, metrica })
+    if (desde) q.set('desde', desde)
+    if (hasta) q.set('hasta', hasta)
+    return peticionPdf(`/api/v1/dashboard/reporte-pdf?${q}`)
+  },
+
   // Reembolsos (solo ADMIN)
   reembolsos: (estado?: string) => get<SolicitudReembolso[]>(`/api/v1/reembolsos${estado ? `?estado=${estado}` : ''}`),
   aprobarReembolso: (id: number, nota?: string) =>
@@ -274,6 +307,7 @@ export const api = {
   misReembolsos: () => get<SolicitudReembolso[]>('/api/v1/me/reembolsos'),
   seguimientoPedido: (id: number) => get<EnvioEvento[]>(`/api/v1/me/pedidos/${id}/seguimiento`),
 
+  boletaPdf: (ventaId: number) => peticionPdf(`/api/v1/me/pedidos/${ventaId}/boleta-pdf`),
   // Pago
   direccionesDisponible: () => get<{ disponible: boolean }>('/api/v1/pedidos/direcciones/disponible'),
   direccionInversa: (latitud: number, longitud: number) =>

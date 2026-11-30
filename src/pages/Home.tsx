@@ -5,19 +5,12 @@ import type { Producto } from '../api/types'
 import ProductCard from '../components/ProductCard'
 import { useAuth } from '../context/AuthContext'
 import { useCatalog } from '../context/CatalogContext'
-import { categoriaPorPalabra, rutaCategoria } from '../utils/categorias'
+import { rutaCategoria } from '../utils/categorias'
 import { formatoSoles, imagenProducto, IMG_DEFECTO } from '../utils/format'
+import { obtenerPromos } from '../utils/promos'
 
 const SUPABASE = 'https://fgxhqbwqjypgxwwafgam.supabase.co/storage/v1/object/public'
 const BANNERS = ['Baner1.jpeg', 'Baner2.jpeg', 'Baner3.jpg'].map(n => `${SUPABASE}/Baners/${n}`)
-
-// Promociones: de cada categoría se toma un producto real del catálogo. El precio "antes" es
-// simulado (precio real + el recargo de abajo, redondeado) porque el backend aún no maneja descuentos.
-const PROMOS = [
-  { clave: 'laptop', icono: 'bi-laptop', palabras: ['laptop', 'computadora'], recargo: 0.12 },
-  { clave: 'telefono', icono: 'bi-phone', palabras: ['telefono', 'celular'], recargo: 0.10 },
-  { clave: 'consola', icono: 'bi-controller', palabras: ['consola'], recargo: 0.15 },
-]
 
 const BENEFICIOS = [
   { icono: 'bi-truck', titulo: 'Envío a domicilio', texto: 'Tarifa según tu distancia en Lima' },
@@ -176,17 +169,7 @@ export default function Home() {
     return resultado
   }, [productos])
 
-  // Promociones: el producto más caro disponible (con stock y foto) de cada categoría.
-  const promos = useMemo(() => PROMOS.flatMap(cfg => {
-    const categoria = categoriaPorPalabra(categorias, ...cfg.palabras)
-    if (!categoria) return []
-    const producto = productos
-        .filter(p => p.categoriaId === categoria.id && p.activo !== false && p.stock > 0 && p.imagenUrl)
-        .sort((a, b) => b.precio - a.precio)[0]
-    if (!producto) return []
-    const antes = Math.ceil((producto.precio * (1 + cfg.recargo)) / 10) * 10
-    return [{ ...cfg, categoria, producto, antes }]
-  }), [categorias, productos])
+  const promos = useMemo(() => obtenerPromos(categorias, productos), [categorias, productos])
 
   return (
       <div className="mt-home">

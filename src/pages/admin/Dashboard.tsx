@@ -6,6 +6,7 @@ import { Bar } from 'react-chartjs-2'
 import { api, mensajeError } from '../../api/client'
 import type { AgrupacionTendencia, ConcentracionIngresos, IngresoDiario, IngresoPromedio, ProductosVendidos, PuntoTendencia, Usuario, Venta } from '../../api/types'
 import { formatoSoles } from '../../utils/format'
+import { productoMasVendido, type TotalProducto } from '../../utils/masVendido'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend)
 
@@ -96,14 +97,19 @@ export default function AdminDashboard() {
     const unidades: Record<string, number> = {}
     const compradores: Record<string, Set<number | string>> = {}
     const nuevos: Record<string, number> = {}
-    const porProducto = new Map<string, number>()
+    const porProducto = new Map<string, TotalProducto>()
 
     for (const v of ventas) {
       const k = clave(new Date(v.fecha))
       if (!idx.has(k)) continue
       unidades[k] = (unidades[k] ?? 0) + v.cantidadItems
       ;(compradores[k] ??= new Set()).add(v.usuarioId ?? v.usuarioEmail ?? v.id)
-      for (const d of v.detalles) porProducto.set(d.productoNombre, (porProducto.get(d.productoNombre) ?? 0) + d.cantidad)
+      for (const d of v.detalles) {
+        const t = porProducto.get(d.productoNombre) ?? { unidades: 0, ingreso: 0 }
+        t.unidades += d.cantidad
+        t.ingreso += d.subtotal
+        porProducto.set(d.productoNombre, t)
+      }
     }
     for (const u of usuarios) {
       if (!u.fechaRegistro) continue
@@ -111,7 +117,7 @@ export default function AdminDashboard() {
       if (idx.has(k)) nuevos[k] = (nuevos[k] ?? 0) + 1
     }
 
-    const top = [...porProducto.entries()].sort((a, b) => b[1] - a[1])[0]
+    const top = productoMasVendido(porProducto)
     const compradoresDia = dias_.map(k => compradores[k]?.size ?? 0)
     const compradoresSemana = [0, 0, 0, 0, 0, 0, 0]
     dias_.forEach((k, i) => {

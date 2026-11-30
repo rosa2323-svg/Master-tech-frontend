@@ -120,8 +120,8 @@ function CarruselProductos({ productos }: { productos: Producto[] }) {
       <>
         <div className="mt-encabezado">
           <div>
-            <span className="mt-eyebrow">Destacados del mes</span>
-            <h2 className="mt-titulo">Los más vendidos</h2>
+            <span className="mt-eyebrow">Nuestro catálogo</span>
+            <h2 className="mt-titulo">Productos destacados</h2>
             <p className="mt-descripcion">Entrega express en Lima Metropolitana</p>
           </div>
         </div>

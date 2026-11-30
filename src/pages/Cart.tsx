@@ -108,7 +108,7 @@ export default function Cart() {
             </div>
 
             <div className="col-lg-4">
-              <div className="resumen-card p-4 sticky-top" style={{ top: 90 }}>
+              <div className="resumen-card p-4">
                 <h5 className="fw-bold mb-4">Resumen del pedido</h5>
                 <ul className="list-unstyled">
                   {items.map(i => (

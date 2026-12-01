@@ -57,7 +57,7 @@ const SECCIONES = [
                     <li>30 a 45 km: S/ 35.00, 2 a 3 días hábiles.</li>
                 </ul>
                 <p>El envío es gratis en compras desde S/ 1,500.00 para distancias menores a 10 km. Los días hábiles son de lunes a sábado, sin contar feriados.</p>
-                <p className="mb-0">Revisa el paquete al recibirlo. Si llega dañado o incompleto, avísanos dentro de las 48 horas siguientes con fotos del producto y del empaque.</p>
+                <p className="mb-0">Revisa el paquete al recibirlo. Si llega dañado o incompleto, avísanos dentro de las 48 horas siguientes.</p>
             </>
         ),
     },
@@ -87,6 +87,7 @@ const SECCIONES = [
                     <li>El producto no corresponde a lo que compraste.</li>
                     <li>Se verifica un cobro duplicado o un error en el pago.</li>
                     <li>Desistes de la compra antes de recibir el pedido.</li>
+                    <li>La entrega supera el plazo estimado (sección 5).</li>
                 </ul>
 
                 <p className="mb-2"><strong>Se rechaza cuando:</strong></p>
@@ -97,7 +98,7 @@ const SECCIONES = [
                     <li>El producto muestra señales de mal uso.</li>
                 </ul>
 
-                <p className="mb-0">Respondemos en un máximo de 3 días hábiles. Si se aprueba, el dinero se devuelve por el mismo medio de pago que usaste.</p>
+                <p className="mb-0">Respondemos en un máximo de 3 días hábiles. Si se aprueba, devolvemos el importe de los productos y del envío por el mismo medio de pago que usaste, y el pedido queda anulado.</p>
             </>
         ),
     },
@@ -154,7 +155,7 @@ export default function Terminos() {
                     </nav>
                     <h1 className="fw-bold mb-2">Términos y Condiciones</h1>
                     <p className="mb-0 opacity-75">Las reglas de compra, envío y reembolsos en Master Tech, explicadas de forma clara.</p>
-                    <p className="small mb-0 mt-3 opacity-75"><i className="bi bi-calendar-check me-2" />Última actualización: 30 de noviembre de 2026</p>
+                    <p className="small mb-0 mt-3 opacity-75"><i className="bi bi-calendar-check me-2" />Última actualización: 1 de diciembre de 2026</p>
                 </section>
 
                 <Accordion className="legal-acordeon">

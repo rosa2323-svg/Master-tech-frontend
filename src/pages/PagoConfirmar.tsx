@@ -48,11 +48,15 @@ export default function PagoConfirmar() {
     return <div className="container py-5 text-center text-muted">Confirmando tu pago…</div>
   }
 
-  async function verBoleta() {
+  async function verComprobante() {
     if (generandoBoleta || !venta) return
     setGenerandoBoleta(true)
     setErrorBoleta(null)
-    const fallo = await abrirPdfEnPestana(`Boleta ${venta.numeroOrden} | MASTER TECH`, () => api.boletaPdf(venta.id))
+    const esFactura = venta.tipoComprobante === 'FACTURA'
+    const fallo = await abrirPdfEnPestana(
+        `${esFactura ? 'Factura' : 'Boleta'} ${venta.numeroOrden} | MASTER TECH`,
+        () => (esFactura ? api.facturaPdf(venta.id) : api.boletaPdf(venta.id)),
+    )
     setErrorBoleta(fallo)
     setGenerandoBoleta(false)
   }
@@ -81,9 +85,9 @@ export default function PagoConfirmar() {
           </ul>
           <div className="d-flex gap-2 justify-content-center flex-wrap">
             <button type="button" className="btn btn-dark rounded-pill px-4" id="btnVerBoleta"
-                    onClick={verBoleta} disabled={generandoBoleta}>
+                    onClick={verComprobante} disabled={generandoBoleta}>
               <i className="bi bi-file-earmark-pdf me-1" aria-hidden="true" />
-              {generandoBoleta ? 'Generando…' : 'Ver Boleta'}
+              {generandoBoleta ? 'Generando…' : venta.tipoComprobante === 'FACTURA' ? 'Ver Factura' : 'Ver Boleta'}
             </button>
             <Link to="/perfil" className="btn btn-danger rounded-pill px-4">Ver mis compras</Link>
             <Link to="/" className="btn btn-outline-dark rounded-pill px-4">Seguir comprando</Link>

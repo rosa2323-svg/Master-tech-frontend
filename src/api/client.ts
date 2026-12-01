@@ -1,5 +1,5 @@
 import type {
-  AgrupacionTendencia, PuntoTendencia, ConcentracionIngresos, IngresoPromedio, IngresoDiario, ProductosVendidos, BotHistorial, BotRespuesta, Categoria, CheckoutEmbebido, ConfigEnvio, Cotizacion, DestinoEnvio, EntregaCheckout, EnvioEvento, Feriado, HuecoTarifa, Lugar, Perfil, Producto, ProductoInput, PuntoReparto, PuntoRepartoInput, RegistroData, Rol, Sesion, SolicitudReembolso, Sugerencia, TarifaEnvio, TarifaEnvioInput, Usuario, Venta,
+  AgrupacionTendencia, PuntoTendencia, ConcentracionIngresos, IngresoPromedio, IngresoDiario, ProductosVendidos, BotHistorial, BotRespuesta, Categoria, CheckoutEmbebido, ConfigEnvio, Cotizacion, DestinoEnvio, EntregaCheckout, EnvioEvento, Feriado, HuecoTarifa, Lugar, Perfil, Producto, ProductoInput, PuntoReparto, PuntoRepartoInput, RegistroData, Rol, Sesion, SolicitudReembolso, Sugerencia, TarifaEnvio, TarifaEnvioInput, Usuario, Venta, RucInfo, ComprobanteCheckout,
 } from './types'
 
 // Cada variable admite UNA o VARIAS URLs separadas por coma, en orden de preferencia:
@@ -306,8 +306,8 @@ export const api = {
     send<SolicitudReembolso>('POST', `/api/v1/me/pedidos/${ventaId}/reembolso`, { motivo }),
   misReembolsos: () => get<SolicitudReembolso[]>('/api/v1/me/reembolsos'),
   seguimientoPedido: (id: number) => get<EnvioEvento[]>(`/api/v1/me/pedidos/${id}/seguimiento`),
-
   boletaPdf: (ventaId: number) => peticionPdf(`/api/v1/me/pedidos/${ventaId}/boleta-pdf`),
+  facturaPdf: (ventaId: number) => peticionPdf(`/api/v1/me/pedidos/${ventaId}/factura-pdf`),
   // Pago
   direccionesDisponible: () => get<{ disponible: boolean }>('/api/v1/pedidos/direcciones/disponible'),
   direccionInversa: (latitud: number, longitud: number) =>
@@ -319,9 +319,14 @@ export const api = {
   puntosRecojo: () => get<PuntoReparto[]>('/api/v1/pedidos/puntos-recojo'),
   cotizarEnvio: (items: { productoId: number; cantidad: number }[], destino: DestinoEnvio) =>
     send<Cotizacion>('POST', '/api/v1/pedidos/cotizar', { items, ...destino }),
-  checkout: (items: { productoId: number; cantidad: number }[], entrega: EntregaCheckout) =>
-    send<CheckoutEmbebido>('POST', '/api/v1/pedidos/checkout', { items, ...entrega }),
+  checkout: (
+      items: { productoId: number; cantidad: number }[],
+      entrega: EntregaCheckout,
+      comprobante: ComprobanteCheckout = { tipoComprobante: 'BOLETA' },
+  ) => send<CheckoutEmbebido>('POST', '/api/v1/pedidos/checkout', { items, ...entrega, ...comprobante }),
   confirmarPago: (sessionId: string) => send<Venta>('POST', '/api/v1/pedidos/confirmar', { sessionId }),
+  // Comprobante: consulta de RUC en SUNAT (cliente con sesión)
+  consultarRuc: (ruc: string) => get<RucInfo>(`/api/v1/ruc/${encodeURIComponent(ruc)}`),
 }
 
 // ---------------------------------------------------------------------------------------------

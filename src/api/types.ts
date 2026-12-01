@@ -80,6 +80,10 @@ export interface Venta {
   fechaEntregaReal?: string | null
   fechaAnulacion?: string | null
   motivoAnulacion?: string | null
+  tipoComprobante?: 'BOLETA' | 'FACTURA'
+  rucCliente?: string | null
+  razonSocial?: string | null
+  direccionFiscal?: string | null
   detalles: DetalleVenta[]
 }
 
@@ -90,6 +94,20 @@ export interface CheckoutEmbebido {
   /** Segundos Unix en que vence el tiempo para pagar. */
   expiraEn: number
 }
+
+/** Datos de un RUC consultados en SUNAT (GET /api/v1/ruc/{ruc}). */
+export interface RucInfo {
+  ruc: string
+  razonSocial: string
+  direccion: string
+  estado: string
+  condicion: string
+}
+
+/** Comprobante elegido al pagar. En FACTURA los datos fiscales vienen de SUNAT. */
+export type ComprobanteCheckout =
+    | { tipoComprobante: 'BOLETA' }
+    | { tipoComprobante: 'FACTURA'; rucCliente: string; razonSocial: string; direccionFiscal: string }
 
 /** Solicitud de reembolso de un pedido. */
 export interface SolicitudReembolso {

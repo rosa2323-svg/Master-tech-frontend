@@ -8,6 +8,8 @@ import { useCatalog } from '../context/CatalogContext'
 import EntregaPedido from '../components/EntregaPedido'
 import type { SeleccionEntrega } from '../utils/entregaTipos'
 import { formatoSoles, imagenProducto, IMG_DEFECTO } from '../utils/format'
+import ComprobanteSelector, { type SeleccionComprobante } from '../components/ComprobanteSelector'
+import type { ComprobanteCheckout } from '../api/types'
 
 export default function Cart() {
   const navigate = useNavigate()
@@ -17,6 +19,7 @@ export default function Cart() {
   const { mostrarAlerta } = useAlert()
   const [pagando, setPagando] = useState(false)
   const [seleccion, setSeleccion] = useState<SeleccionEntrega | null>(null)
+  const [comprobante, setComprobante] = useState<SeleccionComprobante>({ tipoComprobante: 'BOLETA', valido: true })
   const itemsPedido = useMemo(() => items.map(i => ({ productoId: i.id, cantidad: i.cantidad })), [items])
   const costoEnvio = sesion ? (seleccion?.cotizacion.costoEnvio ?? 0) : 0
 
@@ -31,9 +34,18 @@ export default function Cart() {
       return
     }
     if (!seleccion) return mostrarAlerta('Completa cómo quieres recibir tu pedido (dirección de entrega o sede de recojo).')
+    if (!comprobante.valido) return mostrarAlerta('Ingresa un RUC válido para emitir la factura, o elige boleta.')
     setPagando(true)
     try {
-      const pago = await api.checkout(itemsPedido, seleccion.checkout)
+      const comp: ComprobanteCheckout = comprobante.tipoComprobante === 'FACTURA'
+          ? {
+            tipoComprobante: 'FACTURA',
+            rucCliente: comprobante.rucCliente ?? '',
+            razonSocial: comprobante.razonSocial ?? '',
+            direccionFiscal: comprobante.direccionFiscal ?? '',
+          }
+          : { tipoComprobante: 'BOLETA' }
+      const pago = await api.checkout(itemsPedido, seleccion.checkout, comp)
       navigate('/pago', { state: pago }) // pago incrustado de Stripe, con tiempo límite
     } catch (e) {
       mostrarAlerta(e instanceof Error ? e.message : 'No se pudo iniciar el pago.')
@@ -122,6 +134,7 @@ export default function Cart() {
                 {sesion
                   ? <EntregaPedido items={itemsPedido} onCambio={setSeleccion} />
                   : <p className="small text-muted"><i className="bi bi-geo-alt me-1" />Inicia sesión para elegir cómo recibir tu pedido.</p>}
+                {sesion && <ComprobanteSelector consultarRuc={api.consultarRuc} onCambio={setComprobante} />}
                 <div className="d-flex justify-content-between mb-2 text-muted">
                   <span>Envío</span>
                   {seleccion
@@ -135,7 +148,7 @@ export default function Cart() {
                   <span className="fw-bold fs-5">Total</span>
                   <span className="fw-bold fs-5 text-danger">{formatoSoles(total + costoEnvio)}</span>
                 </div>
-                <button type="button" className="btn btn-comprar w-100 py-3 fs-6" disabled={pagando || !seleccion} onClick={continuarCompra}>
+                <button type="button" className="btn btn-comprar w-100 py-3 fs-6" disabled={pagando || !seleccion || !comprobante.valido} onClick={continuarCompra}>
                   <i className="bi bi-credit-card-fill me-2" />{pagando ? 'Preparando el pago…' : 'Continuar compra'}
                 </button>
                 <p className="text-center text-muted small mt-3 mb-0"><i className="bi bi-lock-fill me-1" /> Pago seguro garantizado</p>

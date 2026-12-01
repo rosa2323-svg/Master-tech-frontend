@@ -102,7 +102,11 @@ export default function Profile() {
   async function verComprobante(v: Venta) {
     if (comprobanteEn !== null) return
     setComprobanteEn(v.id)
-    const fallo = await abrirPdfEnPestana(`Boleta ${v.numeroOrden} | MASTER TECH`, () => api.boletaPdf(v.id))
+    const esFactura = v.tipoComprobante === 'FACTURA'
+    const fallo = await abrirPdfEnPestana(
+        `${esFactura ? 'Factura' : 'Boleta'} ${v.numeroOrden} | MASTER TECH`,
+        () => (esFactura ? api.facturaPdf(v.id) : api.boletaPdf(v.id)),
+    )
     if (fallo) mostrarAlerta(fallo)
     setComprobanteEn(null)
   }
@@ -248,6 +252,11 @@ export default function Profile() {
                         && <> · {v.tipoEntrega === 'RECOJO' ? 'Listo desde el' : 'Llega hasta el'} {formatoDiaLargo(v.fechaEstimadaEntrega)}</>}
                       {v.costoEnvio ? <> · Envío {formatoSoles(v.costoEnvio)}</> : null}
                     </p>
+                    {v.tipoComprobante === 'FACTURA' && (
+                        <p className="small text-muted mb-3">
+                          <i className="bi bi-receipt me-1" />Factura a {v.razonSocial} · RUC {v.rucCliente}
+                        </p>
+                    )}
                     <table className="table table-sm mb-3">
                       <thead><tr><th>Producto</th><th className="text-center">Cant.</th><th className="text-end">P. unit.</th><th className="text-end">Subtotal</th></tr></thead>
                       <tbody>
@@ -290,8 +299,7 @@ export default function Profile() {
                                 <button type="button" className="btn btn-sm btn-outline-dark ms-auto"
                                         onClick={() => verComprobante(v)} disabled={comprobanteEn !== null}>
                                   <i className="bi bi-file-earmark-pdf me-1" aria-hidden="true" />
-                                  {comprobanteEn === v.id ? 'Generando…' : 'Ver comprobante'}
-                                </button>
+                                  {comprobanteEn === v.id ? 'Generando…' : v.tipoComprobante === 'FACTURA' ? 'Ver factura' : 'Ver boleta'}                                </button>
                             )}
                           </div>
                         </div>

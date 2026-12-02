@@ -8,6 +8,7 @@ import Category from './pages/Category'
 import Home from './pages/Home'
 import Mision from './pages/Mision'
 import Nosotros from './pages/Nosotros'
+import Pago from './pages/Pago'
 import PagoConfirmar from './pages/PagoConfirmar'
 import ProductDetail from './pages/ProductDetail'
 import Profile from './pages/Profile'
@@ -17,6 +18,8 @@ import Terminos from './pages/Terminos'
 import AdminCategorias from './pages/admin/Categorias'
 import AdminDashboard from './pages/admin/Dashboard'
 import AdminDespacho from './pages/admin/Despacho'
+import AdminEnvios from './pages/admin/Envios'
+import AdminReembolsos from './pages/admin/Reembolsos'
 import AdminProductos from './pages/admin/Productos'
 import AdminUsuarios from './pages/admin/Usuarios'
 import AdminVentas from './pages/admin/Ventas'
@@ -36,6 +39,7 @@ export default function App() {
         <Route path="terminos" element={<Terminos />} />
         <Route element={<ProtectedRoute />}>
           <Route path="perfil" element={<Profile />} />
+          <Route path="pago" element={<Pago />} />
           <Route path="pago/confirmar" element={<PagoConfirmar />} />
         </Route>
       </Route>
@@ -48,6 +52,8 @@ export default function App() {
           <Route path="ventas" element={<AdminVentas />} />
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="usuarios" element={<AdminUsuarios />} />
+          <Route path="envios" element={<AdminEnvios />} />
+          <Route path="reembolsos" element={<AdminReembolsos />} />
         </Route>
       </Route>
 
@@ -55,6 +61,7 @@ export default function App() {
         <Route path="despacho" element={<DespachoLayout />}>
           <Route index element={<Navigate to="pedidos" replace />} />
           <Route path="pedidos" element={<AdminDespacho />} />
+          <Route path="reembolsos" element={<AdminReembolsos />} />
         </Route>
       </Route>
 

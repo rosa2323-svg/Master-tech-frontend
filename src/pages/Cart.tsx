@@ -1,18 +1,27 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import { useAlert } from '../context/AlertContext'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { useCatalog } from '../context/CatalogContext'
+import EntregaPedido from '../components/EntregaPedido'
+import type { SeleccionEntrega } from '../utils/entregaTipos'
 import { formatoSoles, imagenProducto, IMG_DEFECTO } from '../utils/format'
+import ComprobanteSelector, { type SeleccionComprobante } from '../components/ComprobanteSelector'
+import type { ComprobanteCheckout } from '../api/types'
 
 export default function Cart() {
+  const navigate = useNavigate()
   const { items, total, setCantidad, quitar, vaciar, sincronizar } = useCart()
   const { productos, cargando } = useCatalog()
   const { sesion, abrirLogin } = useAuth()
   const { mostrarAlerta } = useAlert()
   const [pagando, setPagando] = useState(false)
+  const [seleccion, setSeleccion] = useState<SeleccionEntrega | null>(null)
+  const [comprobante, setComprobante] = useState<SeleccionComprobante>({ tipoComprobante: 'BOLETA', valido: true })
+  const itemsPedido = useMemo(() => items.map(i => ({ productoId: i.id, cantidad: i.cantidad })), [items])
+  const costoEnvio = sesion ? (seleccion?.cotizacion.costoEnvio ?? 0) : 0
 
   useEffect(() => { document.title = 'Carrito | MASTER TECH' }, [])
   useEffect(() => { if (!cargando) sincronizar(productos) }, [cargando, productos, sincronizar])
@@ -24,10 +33,20 @@ export default function Cart() {
       abrirLogin()
       return
     }
+    if (!seleccion) return mostrarAlerta('Completa cómo quieres recibir tu pedido (dirección de entrega o sede de recojo).')
+    if (!comprobante.valido) return mostrarAlerta('Ingresa un RUC válido para emitir la factura, o elige boleta.')
     setPagando(true)
     try {
-      const { url } = await api.checkout(items.map(i => ({ productoId: i.id, cantidad: i.cantidad })))
-      window.location.href = url // Stripe Checkout
+      const comp: ComprobanteCheckout = comprobante.tipoComprobante === 'FACTURA'
+          ? {
+            tipoComprobante: 'FACTURA',
+            rucCliente: comprobante.rucCliente ?? '',
+            razonSocial: comprobante.razonSocial ?? '',
+            direccionFiscal: comprobante.direccionFiscal ?? '',
+          }
+          : { tipoComprobante: 'BOLETA' }
+      const pago = await api.checkout(itemsPedido, seleccion.checkout, comp)
+      navigate('/pago', { state: pago }) // pago incrustado de Stripe, con tiempo límite
     } catch (e) {
       mostrarAlerta(e instanceof Error ? e.message : 'No se pudo iniciar el pago.')
       setPagando(false)
@@ -101,7 +120,7 @@ export default function Cart() {
             </div>
 
             <div className="col-lg-4">
-              <div className="resumen-card p-4 sticky-top" style={{ top: 90 }}>
+              <div className="resumen-card p-4">
                 <h5 className="fw-bold mb-4">Resumen del pedido</h5>
                 <ul className="list-unstyled">
                   {items.map(i => (
@@ -112,16 +131,25 @@ export default function Cart() {
                   ))}
                 </ul>
                 <hr />
+                {sesion
+                  ? <EntregaPedido items={itemsPedido} onCambio={setSeleccion} />
+                  : <p className="small text-muted"><i className="bi bi-geo-alt me-1" />Inicia sesión para elegir cómo recibir tu pedido.</p>}
+                {sesion && <ComprobanteSelector consultarRuc={api.consultarRuc} onCambio={setComprobante} />}
                 <div className="d-flex justify-content-between mb-2 text-muted">
-                  <span>Envío estimado</span><span className="text-success fw-semibold">Gratis</span>
+                  <span>Envío</span>
+                  {seleccion
+                    ? (costoEnvio === 0
+                        ? <span className="text-success fw-semibold">{seleccion.cotizacion.tipoEntrega === 'RECOJO' ? 'Recojo gratis' : 'Gratis'}</span>
+                        : <span>{formatoSoles(costoEnvio)}</span>)
+                    : <span className="small">Elige cómo recibirlo</span>}
                 </div>
                 <hr />
                 <div className="d-flex justify-content-between mb-4">
                   <span className="fw-bold fs-5">Total</span>
-                  <span className="fw-bold fs-5 text-danger">{formatoSoles(total)}</span>
+                  <span className="fw-bold fs-5 text-danger">{formatoSoles(total + costoEnvio)}</span>
                 </div>
-                <button type="button" className="btn btn-comprar w-100 py-3 fs-6" disabled={pagando} onClick={continuarCompra}>
-                  <i className="bi bi-credit-card-fill me-2" />{pagando ? 'Redirigiendo a Stripe…' : 'Continuar compra'}
+                <button type="button" className="btn btn-comprar w-100 py-3 fs-6" disabled={pagando || !seleccion || !comprobante.valido} onClick={continuarCompra}>
+                  <i className="bi bi-credit-card-fill me-2" />{pagando ? 'Preparando el pago…' : 'Continuar compra'}
                 </button>
                 <p className="text-center text-muted small mt-3 mb-0"><i className="bi bi-lock-fill me-1" /> Pago seguro garantizado</p>
               </div>

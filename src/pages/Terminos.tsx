@@ -48,32 +48,54 @@ const SECCIONES = [
     titulo: '5. Envíos y entregas',
     cuerpo: (
       <>
-<p>Enviamos a todo el Perú sin costo. El plazo de entrega se informa al confirmar la compra y depende de tu ubicación.</p>
-                        <p className="mb-0">Revisa el paquete al recibirlo. Si llega dañado o incompleto, avísanos dentro de las 48 horas siguientes con fotos del producto y del empaque.</p>
-      </>
-    ),
-  },
-  {
-    titulo: '6. Garantía y servicio técnico',
-    cuerpo: (
-      <>
-<p>Los equipos nuevos tienen garantía oficial de 12 meses por defectos de fabricación, con tu comprobante de compra.</p>
-                        <p className="mb-2">La garantía no cubre:</p>
+<p className="mb-2">Hacemos envíos solo a Lima Metropolitana. El costo y el plazo dependen de la distancia desde nuestro almacén:</p>
                         <ul>
-                            <li>Golpes, caídas o contacto con líquidos.</li>
-                            <li>Reparaciones hechas por terceros no autorizados.</li>
-                            <li>Desgaste normal por el uso.</li>
+                            <li>0 a 5 km: S/ 8.00, 1 día hábil.</li>
+                            <li>5 a 10 km: S/ 12.00, 1 día hábil.</li>
+                            <li>10 a 20 km: S/ 18.00, 1 a 2 días hábiles.</li>
+                            <li>20 a 30 km: S/ 25.00, 2 días hábiles.</li>
+                            <li>30 a 45 km: S/ 35.00, 2 a 3 días hábiles.</li>
                         </ul>
-                        <p className="mb-0">Nuestro servicio técnico atiende reparaciones y mantenimientos. Te damos un diagnóstico antes de iniciar cualquier trabajo.</p>
+                        <p>El envío es gratis en compras desde S/ 1,500.00 para distancias menores a 10 km. Los días hábiles son de lunes a sábado, sin contar feriados.</p>
+                        <p className="mb-0">Revisa el paquete al recibirlo. Si llega dañado o incompleto, avísanos dentro de las 48 horas siguientes.</p>
       </>
     ),
   },
   {
-    titulo: '7. Cambios y devoluciones',
+    titulo: '6. Cambios y devoluciones',
     cuerpo: (
       <>
-<p>Puedes pedir un cambio o devolución si el producto tiene un defecto, no corresponde a lo que compraste o llegó dañado. Debe estar sin señales de mal uso y con su empaque y accesorios originales.</p>
-                        <p className="mb-0">El reembolso se hace por el mismo medio de pago que usaste.</p>
+<p className="mb-2">Puedes pedir un cambio o devolución si el producto:</p>
+                        <ul>
+                            <li>Tiene un defecto.</li>
+                            <li>No corresponde a lo que compraste.</li>
+                            <li>Llegó dañado.</li>
+                        </ul>
+                        <p className="mb-0">Debe estar sin señales de mal uso y con su empaque y accesorios originales.</p>
+      </>
+    ),
+  },
+  {
+    titulo: '7. Reembolsos',
+    cuerpo: (
+      <>
+<p>Puedes solicitar un reembolso de un pedido pagado, en preparación, en ruta o entregado, indicando el motivo.</p>
+                        <p className="mb-2"><strong>Se aprueba cuando:</strong></p>
+                        <ul>
+                            <li>El producto tiene una falla o daño comprobado en la revisión.</li>
+                            <li>El producto no corresponde a lo que compraste.</li>
+                            <li>Se verifica un cobro duplicado o un error en el pago.</li>
+                            <li>Desistes de la compra antes de recibir el pedido.</li>
+                            <li>La entrega supera el plazo estimado (sección 5).</li>
+                        </ul>
+                        <p className="mb-2"><strong>Se rechaza cuando:</strong></p>
+                        <ul>
+                            <li>Se solicita pasados 7 días calendario desde la entrega.</li>
+                            <li>El pedido llegó dañado y no se avisó dentro de las 48 horas (sección 5).</li>
+                            <li>El producto entregado no presenta fallas (por ejemplo, no te gustó el color).</li>
+                            <li>El producto muestra señales de mal uso.</li>
+                        </ul>
+                        <p className="mb-0">Respondemos en un máximo de 3 días hábiles. Si se aprueba, devolvemos el importe de los productos y del envío por el mismo medio de pago que usaste, y el pedido queda anulado.</p>
       </>
     ),
   },
@@ -129,15 +151,15 @@ export default function Terminos() {
             </ol>
           </nav>
           <h1 className="fw-bold mb-2">Términos y Condiciones</h1>
-          <p className="mb-0 opacity-75">Las reglas de compra, envío y garantía en Master Tech, explicadas de forma clara.</p>
-          <p className="small mb-0 mt-3 opacity-75"><i className="bi bi-calendar-check me-2" />Última actualización: 13 de octubre de 2026</p>
+          <p className="mb-0 opacity-75">Las reglas de compra, envío y reembolsos en Master Tech, explicadas de forma clara.</p>
+          <p className="small mb-0 mt-3 opacity-75"><i className="bi bi-calendar-check me-2" />Última actualización: 1 de diciembre de 2026</p>
         </section>
 
         <Accordion className="legal-acordeon">
           {SECCIONES.map((s, i) => (
             <Accordion.Item eventKey={String(i)} key={s.titulo}>
               <Accordion.Header>{s.titulo}</Accordion.Header>
-              <Accordion.Body className="legal-texto text-secondary">{s.cuerpo}</Accordion.Body>
+              <Accordion.Body className="legal-texto text-body">{s.cuerpo}</Accordion.Body>
             </Accordion.Item>
           ))}
         </Accordion>

@@ -5,7 +5,7 @@ import { useAlert } from '../context/AlertContext'
 import { useCart } from '../context/CartContext'
 import { formatoSoles, imagenProducto, IMG_DEFECTO, marcaDe, STOCK_BAJO } from '../utils/format'
 
-export default function ProductCard({ producto }: { producto: Producto }) {
+export default function ProductCard({ producto, className = 'col-6 col-sm-4 col-md-3' }: { producto: Producto; className?: string }) {
   const { agregar } = useCart()
   const { mostrarAlerta } = useAlert()
   const [agregado, setAgregado] = useState(false)
@@ -22,32 +22,28 @@ export default function ProductCard({ producto }: { producto: Producto }) {
   }
 
   return (
-    <div className="col-6 col-sm-4 col-md-3">
-      <div className="tarjeta-producto">
-        <Link to={detalle}>
-          <div className="tarjeta-producto-img">
+      <div className={className}>
+        <div className="mt-producto">
+          <div className="mt-producto-top">
+            {agotado ? <span className="mt-stock mt-stock-agotado">Agotado</span>
+                : ultimas ? <span className="mt-stock mt-stock-bajo">Últimas {producto.stock}</span>
+                    : <span className="mt-stock mt-stock-ok">En stock</span>}
+            <span className="mt-producto-marca">{marcaDe(producto)}</span>
+          </div>
+          <Link to={detalle} className="mt-producto-img">
             <img src={imagenProducto(producto.imagenUrl)} alt={producto.nombre}
                  onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = IMG_DEFECTO }} />
-          </div>
-        </Link>
-        <div className="p-3 d-flex flex-column flex-grow-1">
-          <span className="tarjeta-producto-marca">{marcaDe(producto)}</span>
-          <Link to={detalle} className="text-decoration-none text-reset">
-            <p className="tarjeta-producto-nombre">{producto.nombre}</p>
           </Link>
-          <div className="d-flex align-items-center justify-content-between mb-3">
-            <span className="tarjeta-producto-precio">{formatoSoles(producto.precio)}</span>
-            {agotado ? <span className="badge bg-secondary">Agotado</span>
-              : ultimas ? <span className="badge bg-warning text-dark">Últimas {producto.stock}</span>
-              : <span className="badge bg-success">En stock</span>}
-          </div>
-          <button type="button" className="btn-agregar" disabled={agotado || agregado} onClick={onAgregar}>
+          <Link to={detalle} className="text-decoration-none text-reset">
+            <p className="mt-producto-nombre">{producto.nombre}</p>
+          </Link>
+          <p className="mt-producto-precio">{formatoSoles(producto.precio)}</p>
+          <button type="button" className="mt-btn-agregar" disabled={agotado || agregado} onClick={onAgregar}>
             {agregado
-              ? <><i className="bi bi-check-lg me-1" />Agregado</>
-              : <><i className="bi bi-cart-plus me-1" />{agotado ? 'Agotado' : 'Agregar al carrito'}</>}
+                ? <><i className="bi bi-check-lg me-1" />Agregado</>
+                : <><i className="bi bi-cart-plus me-1" />{agotado ? 'Agotado' : 'Agregar al carrito'}</>}
           </button>
         </div>
       </div>
-    </div>
   )
 }

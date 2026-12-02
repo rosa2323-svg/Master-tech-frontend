@@ -52,7 +52,7 @@ body.modo-admin .admin-enlaces .nav-link:hover { color: var(--color-acento); }
 body.modo-admin .admin-enlaces .nav-link.active { color: var(--color-texto); border-bottom-color: var(--color-acento); }
 
 /* Estructura */
-body.modo-admin .admin-principal { max-width: 1200px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+body.modo-admin .admin-principal { width: 100%; max-width: 1200px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
 body.modo-admin .admin-principal-angosto { max-width: 900px; }
 
 body.modo-admin .admin-encabezado {
@@ -387,14 +387,78 @@ body.modo-admin #filtroDias .btn-outline-dark[aria-pressed="true"] { background:
     body.modo-admin .admin-barra { padding: 1rem; }
     body.modo-admin .admin-principal { padding: 1.5rem 1rem 2rem; }
     body.modo-admin .admin-encabezado { flex-direction: column; align-items: flex-start; }
-    body.modo-admin .barra-herramientas { flex-direction: column; }
+    body.modo-admin .barra-herramientas { gap: 0.5rem; margin-bottom: 1.25rem; }
+    body.modo-admin .barra-herramientas .form-control { flex: 1 1 100%; min-width: 0; }
+    body.modo-admin .barra-herramientas .form-select { flex: 1 1 100%; }
+    body.modo-admin .barra-herramientas .btn { flex: 1 1 calc(50% - 0.25rem); }
     body.modo-admin .tarjetas-metricas { grid-template-columns: 1fr 1fr; }
+    body.modo-admin .tabla-admin th,
+    body.modo-admin .tabla-admin td { padding: 0.7rem 0.85rem; }
+    body.modo-admin .fila-detalle td { padding: 0.5rem 0.85rem 0.85rem; }
     body.modo-admin .modal .modal-body { padding: 1rem; }
     body.modo-admin .modal .modal-header,
     body.modo-admin .modal .modal-footer { padding: 1.25rem 1rem; }
 }
 @media (max-width: 576px) {
+    body.modo-admin .admin-barra { padding: 0.75rem; }
     body.modo-admin .tarjetas-metricas { grid-template-columns: 1fr; }
     body.modo-admin .admin-titulo { font-size: 1.6rem; }
     body.modo-admin .admin-encabezado .btn { width: 100%; }
+    body.modo-admin .metrica-valor { font-size: 1.4rem; }
+    body.modo-admin .detalle-item { flex-wrap: wrap; gap: 0.25rem 1rem; }
+    body.modo-admin .modal .modal-title { font-size: 1.25rem; }
+    body.modo-admin .modal .modal-footer { flex-wrap: nowrap; }
+    body.modo-admin .modal .modal-footer .btn { flex: 1 1 0; padding-left: 0.75rem; padding-right: 0.75rem; }
+}
+
+/* Botón hamburguesa */
+body.modo-admin .admin-barra .navbar-toggler {
+    border-color: var(--color-borde-control);
+    padding: 0.35rem 0.6rem;
+}
+body.modo-admin .admin-barra .navbar-toggler:focus { box-shadow: none; }
+body.modo-admin .admin-barra .navbar-toggler:focus-visible { box-shadow: 0 0 0 2px var(--color-acento); }
+
+/* Menú hamburguesa desplegable con animación (menos de 1200px) */
+@media (max-width: 1199.98px) {
+    body.modo-admin .admin-barra .navbar-collapse {
+        display: grid !important;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transform: translateY(-10px);
+        visibility: hidden;
+        pointer-events: none;
+        transition: grid-template-rows 0.35s ease, opacity 0.25s ease, transform 0.35s ease, visibility 0s linear 0.35s;
+    }
+    body.modo-admin .admin-barra .navbar-collapse.show {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        transform: translateY(0);
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
+    }
+
+    body.modo-admin .admin-enlaces {
+        min-height: 0;
+        overflow: hidden;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+    }
+    body.modo-admin .admin-enlaces .nav-link:first-child { margin-top: 0.75rem; }
+    body.modo-admin .admin-enlaces .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.7rem 0.75rem;
+        font-size: 0.95rem;
+        border-bottom: 0;
+        border-top: 1px solid var(--color-borde);
+        border-left: 3px solid transparent;
+    }
+    body.modo-admin .admin-enlaces .nav-link.active {
+        background: var(--color-acento-suave);
+        border-left-color: var(--color-acento);
+    }
 }

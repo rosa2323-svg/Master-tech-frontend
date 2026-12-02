@@ -13,7 +13,7 @@ export default function Category() {
   useEffect(() => { document.title = `Categoría: ${titulo}` }, [titulo])
 
   return (
-    <div className="container py-5">
+      <div className="container py-4 py-md-5">
       <nav aria-label="breadcrumb">
         <ol className="breadcrumb mb-3">
           <li className="breadcrumb-item"><Link className="text-dark text-decoration-none fw-bold" to="/">Inicio</Link></li>

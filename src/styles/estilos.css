@@ -2034,3 +2034,12 @@ body {
     .mt-btn-filtros { display: inline-flex; }
     .mt-orden span { display: none; }
 }
+
+/* ---------- Responsive: página de categoría y búsqueda ---------- */
+@media (max-width: 575.98px) {
+    .mt-catalogo-barra { flex-wrap: wrap; }
+    .mt-catalogo-acciones { flex-wrap: wrap; width: 100%; gap: 10px; }
+    .mt-orden { flex: 1 1 150px; min-width: 0; }
+    .mt-orden select { width: 100%; }
+    .mt-btn-agregar { padding: 10px 6px; font-size: 11px; letter-spacing: 0.5px; }
+}
